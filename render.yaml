@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: gta6-ai-clipper-mvp
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true

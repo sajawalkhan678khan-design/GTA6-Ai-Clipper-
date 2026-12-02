@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTA6 AI Clipper — YouTube MVP</title>
+<style>
+:root{--bg:#0d1017;--card:#151a24;--text:#f4f7fb;--mut:#9ca8b8;--a:#ff3d9a;--b:#ff8a3d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0d1017,#170d1b);color:var(--text);font-family:system-ui,sans-serif;padding:24px 14px}
+.wrap{max-width:720px;margin:auto}.card{background:rgba(21,26,36,.92);border:1px solid #303846;border-radius:16px;padding:18px;margin:14px 0}
+h1{margin:0;font-size:34px}.sub{color:var(--mut);margin:5px 0 20px}
+label{display:block;color:var(--mut);font-size:13px;margin:0 0 6px}
+input,button{font:inherit}input{width:100%;background:#0c1016;color:var(--text);border:1px solid #384152;border-radius:9px;padding:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:150px}
+button{border:0;border-radius:9px;padding:12px 18px;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}.mut{color:var(--mut);font-size:13px}.log{white-space:pre-wrap;background:#090c11;border-radius:10px;padding:12px;max-height:260px;overflow:auto;font:12px monospace}
+a{color:#7fd4ff}.hint{font-size:12px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CLIPPER <span style="color:#ffe600">x GTA 6</span></h1>
+  <div class="sub">YouTube → clip → MP4 download. Android-friendly MVP.</div>
+
+  <div class="card">
+    <label>YouTube video / VOD URL</label>
+    <input id="url" placeholder="https://www.youtube.com/watch?v=...">
+
+    <div class="row" style="margin-top:12px">
+      <div class="field">
+        <label>Start</label>
+        <input id="start" value="00:30">
+      </div>
+      <div class="field">
+        <label>End</label>
+        <input id="end" value="01:00">
+      </div>
+      <div class="field">
+        <label>Name</label>
+        <input id="name" value="my_clip">
+      </div>
+    </div>
+
+    <button id="go" style="margin-top:14px">Make Clip</button>
+    <div class="hint">For the MVP, choose the exact timestamp. Automatic AI highlights will be added in the next version.</div>
+  </div>
+
+  <div class="card">
+    <div id="status" class="mut">Ready.</div>
+    <div id="log" class="log" style="margin-top:10px">Waiting...</div>
+    <div id="result" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let timer;
+
+$("go").onclick = async () => {
+  const url = $("url").value.trim();
+  if (!url) return alert("YouTube URL enter karo.");
+
+  $("go").disabled = true;
+  $("result").innerHTML = "";
+  $("log").textContent = "Starting...";
+  $("status").textContent = "Processing...";
+
+  try {
+    const r = await fetch("/api/clip", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        url,
+        start:$("start").value.trim(),
+        end:$("end").value.trim(),
+        name:$("name").value.trim() || "clip"
+      })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Could not start job.");
+
+    clearInterval(timer);
+    timer = setInterval(async () => {
+      const j = await (await fetch("/api/job/" + data.id)).json();
+      $("log").textContent = (j.log || []).join("\n");
+      $("log").scrollTop = $("log").scrollHeight;
+
+      if (j.status === "done") {
+        clearInterval(timer);
+        $("status").textContent = "✅ Clip ready";
+        $("result").innerHTML = (j.files || []).map(f =>
+          `<a href="/clips/${encodeURIComponent(f)}" download>⬇ Download ${f}</a>`
+        ).join("<br>");
+        $("go").disabled = false;
+      } else if (j.status === "error") {
+        clearInterval(timer);
+        $("status").textContent = "❌ Failed";
+        $("result").innerHTML = `<div style="color:#ff9b9b">${j.error || "Unknown error"}</div>`;
+        $("go").disabled = false;
+      }
+    }, 1500);
+  } catch (e) {
+    $("status").textContent = "❌ Error";
+    $("result").textContent = e.message;
+    $("go").disabled = false;
+  }
+};
+</script>
+</body>
+</html>
