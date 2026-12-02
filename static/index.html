@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>GTA6 AI Clipper</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #24132b 0%, #0d1017 45%, #080a0e 100%);
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      padding: 24px 15px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: auto;
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 6px;
+    }
+
+    .logo span {
+      color: #ffdf00;
+    }
+
+    .subtitle {
+      color: #9da6b5;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: rgba(20, 24, 33, 0.95);
+      border: 1px solid #303744;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      color: #aeb7c5;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: 1px solid #394251;
+      background: #0b0e13;
+      color: white;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: #ff3d9a;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .field {
+      flex: 1;
+    }
+
+    .button {
+      width: 100%;
+      margin-top: 16px;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+
+      background: linear-gradient(
+        90deg,
+        #ff2f92,
+        #ff7a35
+      );
+    }
+
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      font-size: 14px;
+      color: #b5bfcd;
+      margin-bottom: 10px;
+    }
+
+    .log {
+      width: 100%;
+      min-height: 150px;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+
+      background: #080b10;
+      border: 1px solid #252c37;
+      border-radius: 10px;
+
+      padding: 12px;
+
+      color: #b9c3d0;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .download {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: 9px;
+      background: #20c997;
+      color: white;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .hint {
+      margin-top: 9px;
+      color: #7f8998;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .error {
+      color: #ff8585;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .success {
+      color: #55e6a5;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 500px) {
+      body {
+        padding: 18px 12px;
+      }
+
+      .logo {
+        font-size: 28px;
+      }
+
+      .row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="logo">
+      CLIPPER <span>× GTA 6</span>
+    </div>
+
+    <div class="subtitle">
+      YouTube → Clip → MP4 Download
+    </div>
+
+    <div class="card">
+
+      <div class="title">
+        🎬 Create YouTube Clip
+      </div>
+
+      <label for="url">
+        YouTube Video / VOD URL
+      </label>
+
+      <input
+        id="url"
+        type="url"
+        placeholder="https://www.youtube.com/watch?v=..."
+      >
+
+      <div class="row">
+
+        <div class="field">
+          <label for="start">
+            Start Time
+          </label>
+
+          <input
+            id="start"
+            type="text"
+            value="00:30"
+            placeholder="00:30"
+          >
+        </div>
+
+        <div class="field">
+          <label for="end">
+            End Time
+          </label>
+
+          <input
+            id="end"
+            type="text"
+            value="01:00"
+            placeholder="01:00"
+          >
+        </div>
+
+      </div>
+
+      <div style="margin-top:14px">
+
+        <label for="name">
+          Clip Name
+        </label>
+
+        <input
+          id="name"
+          type="text"
+          value="my_clip"
+          placeholder="my_clip"
+        >
+
+      </div>
+
+      <button
+        id="makeClip"
+        class="button"
+      >
+        ✂️ Make Clip
+      </button>
+
+      <div class="hint">
+        Example: Start 00:30 and End 01:00 will create a
+        30-second clip from the YouTube video.
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <div id="status" class="status">
+        Ready.
+      </div>
+
+      <div id="log" class="log">
+Waiting for a clip...
+      </div>
+
+      <div id="result"></div>
+
+    </div>
+
+  </div>
+
+<script>
+
+const urlInput = document.getElementById("url");
+const startInput = document.getElementById("start");
+const endInput = document.getElementById("end");
+const nameInput = document.getElementById("name");
+
+const makeClipButton =
+  document.getElementById("makeClip");
+
+const statusBox =
+  document.getElementById("status");
+
+const logBox =
+  document.getElementById("log");
+
+const resultBox =
+  document.getElementById("result");
+
+let statusTimer = null;
+
+
+function setStatus(text) {
+  statusBox.textContent = text;
+}
+
+
+function setLog(text) {
+  logBox.textContent = text || "";
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+
+function clearResult() {
+  resultBox.innerHTML = "";
+}
+
+
+function showError(message) {
+
+  resultBox.innerHTML = `
+    <div class="error">
+      ❌ ${escapeHtml(message)}
+    </div>
+  `;
+}
+
+
+function showSuccess(filename) {
+
+  resultBox.innerHTML = `
+    <div class="success">
+      ✅ Clip successfully created
+    </div>
+
+    <a
+      class="download"
+      href="/clips/${encodeURIComponent(filename)}"
+      download
+    >
+      ⬇️ Download MP4
+    </a>
+  `;
+}
+
+
+function escapeHtml(text) {
+
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+
+async function checkJob(jobId) {
+
+  try {
+
+    const response =
+      await fetch(`/api/job/${jobId}`);
+
+    const data =
+      await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail || "Could not check job."
+      );
+    }
+
+
+    setLog(
+      Array.isArray(data.log)
+        ? data.log.join("\n")
+        : ""
+    );
+
+
+    if (data.status === "running") {
+
+      setStatus("⏳ Processing video...");
+
+      return;
+    }
+
+
+    if (data.status === "done") {
+
+      clearInterval(statusTimer);
+
+      setStatus("✅ Clip ready");
+
+      makeClipButton.disabled = false;
+
+      if (
+        data.files &&
+        data.files.length > 0
+      ) {
+
+        showSuccess(data.files[0]);
+
+      } else {
+
+        showError("Clip created but file was not returned.");
+
+      }
+
+      return;
+    }
+
+
+    if (data.status === "error") {
+
+      clearInterval(statusTimer);
+
+      setStatus("❌ Clip failed");
+
+      makeClipButton.disabled = false;
+
+      showError(
+        data.error || "Unknown processing error."
+      );
+
+      return;
+    }
+
+  } catch (error) {
+
+    clearInterval(statusTimer);
+
+    setStatus("❌ Error");
+
+    makeClipButton.disabled = false;
+
+    showError(error.message);
+
+  }
+
+}
+
+
+makeClipButton.addEventListener(
+  "click",
+  async function () {
+
+    clearResult();
+
+    const url =
+      urlInput.value.trim();
+
+    const start =
+      startInput.value.trim();
+
+    const end =
+      endInput.value.trim();
+
+    const name =
+      nameInput.value.trim() || "my_clip";
+
+
+    if (!url) {
+
+      alert("Please enter a YouTube URL.");
+
+      return;
+    }
+
+
+    if (!start || !end) {
+
+      alert("Please enter start and end time.");
+
+      return;
+    }
+
+
+    makeClipButton.disabled = true;
+
+    setStatus("⏳ Starting...");
+
+    setLog("Starting clip job...");
+
+
+    try {
+
+      const response =
+        await fetch("/api/clip", {
+
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+
+            url: url,
+
+            start: start,
+
+            end: end,
+
+            name: name
+
+          })
+
+        });
+
+
+      const data =
+        await response.json();
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          data.detail ||
+          "Could not start clip."
+        );
+
+      }
+
+
+      setStatus("⏳ Processing...");
+
+      setLog(
+        "Clip job started.\nJob ID: " +
+        data.id
+      );
+
+
+      if (statusTimer) {
+        clearInterval(statusTimer);
+      }
+
+
+      statusTimer =
+        setInterval(
+          () => checkJob(data.id),
+          1500
+        );
+
+
+    } catch (error) {
+
+      setStatus("❌ Error");
+
+      makeClipButton.disabled = false;
+
+      showError(error.message);
+
+    }
+
+  }
+);
+
+</script>
+
+</body>
+  </html>
